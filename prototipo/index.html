@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MisGastos</title>
+<style>body{font-family:system-ui,sans-serif;background:#e8efed;margin:0}main{max-width:380px;margin:12px auto;background:#fff;border-radius:18px;overflow:hidden;min-height:680px;display:flex;flex-direction:column}header{background:#0f6e56;color:#fff;padding:18px;font-size:20px;font-weight:700}section{display:none;padding:16px;flex:1}section.on{display:block}.card{background:#eef6f3;border-radius:12px;padding:14px;margin-bottom:10px}.big{font-size:30px;font-weight:700}input,select,button{width:100%;box-sizing:border-box;padding:12px;margin:5px 0 10px;border:1px solid #bbb;border-radius:8px;font-size:15px}button{background:#0f6e56;color:#fff;border:0}li{list-style:none;display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ddd}ul{padding:0}.bar{height:12px;background:#0f6e56;border-radius:6px}nav{display:flex}nav button{margin:0;border-radius:0;font-size:11px;padding:14px 2px}nav button.on{background:#084535}</style></head><body><main>
+<header>MisGastos</header>
+<section id="inicio" class="on"><div class="card">Gastado este mes<div class="big" id="total"></div></div><div class="card">Disponible de tu presupuesto<div class="big" id="resto"></div></div></section>
+<section id="nuevo"><h3>Nuevo gasto</h3><form id="f"><label>Concepto<input id="c" required></label><label>Cantidad<input id="m" type="number" min="0.01" step="0.01" required></label><label>Categoría<select id="k"><option>Comida</option><option>Transporte</option><option>Escuela</option><option>Otros</option></select></label><button>Guardar gasto</button></form><p id="ok"></p></section>
+<section id="historial"><h3>Historial</h3><ul id="lista"></ul></section>
+<section id="stats"><h3>Gastos por categoría</h3><div id="graf"></div></section>
+<section id="ajustes"><h3>Ajustes y privacidad</h3><label>Presupuesto mensual<input id="p" type="number" min="0"></label><p>Tus datos se guardan solo en este dispositivo.</p><button id="borrar">Borrar todos mis datos</button></section>
+<nav><button class="on" data-s="inicio">Inicio</button><button data-s="nuevo">Nuevo</button><button data-s="historial">Historial</button><button data-s="stats">Estadísticas</button><button data-s="ajustes">Ajustes</button></nav></main>
+<script>
+const $=i=>document.getElementById(i);const demo={p:3000,g:[{c:'Comida en la escuela',m:85,k:'Comida'},{c:'Pasaje',m:40,k:'Transporte'},{c:'Copias',m:25,k:'Escuela'}]};
+let d=demo;try{d=JSON.parse(localStorage.getItem('mg'))||demo}catch(e){}
+const money=n=>'$'+n.toFixed(2);
+function draw(){try{localStorage.setItem('mg',JSON.stringify(d))}catch(e){}
+const t=d.g.reduce((a,x)=>a+x.m,0);$('total').textContent=money(t);$('resto').textContent=money(d.p-t);$('p').value=d.p;
+$('lista').replaceChildren(...d.g.map(x=>{const l=document.createElement('li');for(const s of [x.c+' ('+x.k+')',money(x.m)]){const e=document.createElement('span');e.textContent=s;l.append(e)}return l}));
+const s={};d.g.forEach(x=>s[x.k]=(s[x.k]||0)+x.m);$('graf').replaceChildren(...Object.entries(s).map(([k,v])=>{const e=document.createElement('div'),a=document.createElement('p'),b=document.createElement('div');a.textContent=k+': '+money(v);b.className='bar';b.style.width=(v/t*100)+'%';e.append(a,b);return e}))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('section,nav button').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.s).classList.add('on')});
+$('f').onsubmit=e=>{e.preventDefault();d.g.push({c:$('c').value,m:+$('m').value,k:$('k').value});e.target.reset();$('ok').textContent='Gasto guardado';draw()};
+$('p').onchange=()=>{d.p=+$('p').value;draw()};$('borrar').onclick=()=>{d={p:0,g:[]};draw()};draw();
+</script></body></html>
